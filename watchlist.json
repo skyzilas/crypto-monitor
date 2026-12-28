@@ -1,0 +1,21 @@
+{
+  "_note": "Coins watched continuously for LONG and SHORT setups. Add or remove items freely. Set enabled=false to pause.",
+  "coins": [
+    {
+      "symbol": "RIVERUSDT",
+      "enabled": true,
+      "pullback_low": 1.415,
+      "pullback_high": 1.445,
+      "bounce_min": 1.425,
+      "bounce_max": 1.455,
+      "invalidation": 1.385,
+      "breakout_close_15m": 1.460,
+      "breakout_price": 1.480,
+      "breakout_high": 1.480,
+      "breakout_invalidation": 1.420,
+      "short_breakdown": 1.385,
+      "short_resistance": 1.650,
+      "expires_at": null
+    }
+  ]
+}
