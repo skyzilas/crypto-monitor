@@ -38,6 +38,14 @@ def base_turn(k,i):
     w=[r[6] for r in k[max(0,i-51):i-3]]
     return st.median(w) if w else 0
 
+def bb_upper(k, i, n=20):
+    if i < n - 1:
+        return None
+    cs = [r[4] for r in k[i-n+1:i+1]]
+    m = sum(cs) / n
+    sd = st.pstdev(cs)
+    return m + 2 * sd
+
 def compression(k, i, P):
     """Look at completed 2h bars. Returns dict if a tight MA compression existed recently."""
     b=bars2h(k,i)
@@ -77,7 +85,9 @@ def detect(sym, k, i, oi, P):
                 mspr=min((max(q)/min(q)-1)*100 for q in ([ma(c2,j,n) for n in (7,14,28)] for j in range(max(27,len(c2)-6),len(c2))))
             body=(k[i][4]/k[i][1]-1)*100
             tight = mspr is not None and mspr<=P['comp_tight_spread_pct']
-            if vr4>=P['comp_vol_ratio'] and turn1h>=P['min_turn_1h'] and tight and body>=P['comp_min_body_pct']:
+            bbu = bb_upper(k, i)
+            not_stretched = (body <= P['max_body_pct']) and (bbu is None or px <= bbu * P['max_bb_mult'])
+            if vr4>=P['comp_vol_ratio'] and turn1h>=P['min_turn_1h'] and tight and body>=P['comp_min_body_pct'] and not_stretched:
                 out.append({'symbol':sym,'direction':'LONG','setup':'compression','price':px,'level':hi,
                             'vr4':vr4,'ch24':ch24,'i':i,'ts':ts,
                             'invalidation':min(r[3] for r in k[i-23:i+1])})
@@ -87,7 +97,9 @@ def detect(sym, k, i, oi, P):
         o1=oich(oi,ts,1); o2=oich(oi,ts,2)
         oi_ok=(o1 is not None and o1>=P['bo_oi_1h']) or (o2 is not None and o2>=P['bo_oi_2h'])
         body=(k[i][4]/k[i][1]-1)*100
-        if vr4>=P['bo_vol_ratio'] and oi_ok and turn1h>=P['min_turn_1h'] and body>=P['bo_min_body_pct'] and ch24>=P['bo_min_ch24_pct']:
+        bbu = bb_upper(k, i)
+        not_stretched = (body <= P['max_body_pct']) and (bbu is None or px <= bbu * P['max_bb_mult'])
+        if vr4>=P['bo_vol_ratio'] and oi_ok and turn1h>=P['min_turn_1h'] and body>=P['bo_min_body_pct'] and ch24>=P['bo_min_ch24_pct'] and not_stretched:
             out.append({'symbol':sym,'direction':'LONG','setup':'breakout','price':px,'level':hi24,
                         'vr4':vr4,'ch24':ch24,'i':i,'ts':ts,'oi1h':o1,'oi2h':o2,
                         'invalidation':min(r[3] for r in k[i-23:i+1])})
@@ -130,9 +142,9 @@ def detect(sym, k, i, oi, P):
                         'invalidation':max(r[2] for r in k[i-23:i+1])})
     return out
 
-DEFAULT=dict(comp_lookback_2h=6, comp_ma_spread_pct=1.5, comp_range_2h=12, comp_vol_ratio=2.0, comp_tight_spread_pct=1.3, comp_min_body_pct=1.2, min_ch24_pct=2.3,
-             max_ext_pct=2.5, fresh_bars=6, max_ch24_pct=12.0, min_turn_1h=30000,
-             bo_vol_ratio=3.0, bo_oi_1h=2.0, bo_oi_2h=3.0, bo_min_body_pct=1.0, bo_min_ch24_pct=3.0,
+DEFAULT=dict(comp_lookback_2h=6, comp_ma_spread_pct=1.5, comp_range_2h=12, comp_vol_ratio=2.0, comp_tight_spread_pct=1.3, comp_min_body_pct=0.5, min_ch24_pct=1.0,
+             max_ext_pct=1.0, max_body_pct=1.6, max_bb_mult=1.005, fresh_bars=6, max_ch24_pct=6.0, min_turn_1h=30000,
+             bo_vol_ratio=3.0, bo_oi_1h=2.0, bo_oi_2h=3.0, bo_min_body_pct=0.5, bo_min_ch24_pct=1.5,
              peak_lookback_h=24, short_min_pump_pct=15.0, short_min_drop_pct=2.0, short_max_drop_pct=8.0,
              short_min_above_base_pct=10.0, short_min_h_after_peak=1.0, short_need_ma14=False,
              short_support_bars=12, short_need_support=True, short_vol_ratio=1.5, short_min_body_pct=0.8, use_breakdown24=False)
