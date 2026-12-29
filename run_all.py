@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 
 import market
 import pump_det
+import tg_send
 
 VIL = ZoneInfo("Europe/Vilnius")
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -140,11 +141,11 @@ def post(payload):
 
 
 def emit(payload, dry):
-    if dry:
+    if dry or DRY:
         print("DRY-RUN would POST: " + json.dumps(payload, ensure_ascii=False))
         report["would_send"].append(payload.get("symbol"))
         return True
-    ok = post(payload)
+    ok = tg_send.deliver(lambda: tg_send.cloud_message(payload), lambda: post(payload), log=log)
     if ok:
         report["sent"].append(payload.get("symbol"))
     return ok
