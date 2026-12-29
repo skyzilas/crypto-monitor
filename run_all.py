@@ -37,7 +37,7 @@ STABLES = {"USDC", "USDE", "FDUSD", "DAI", "TUSD", "USDD", "PYUSD", "USD1", "BUS
 NON_CRYPTO = {"stock", "ETF", "commodity", "forex", "stocks", "indices", "metals", "commodities", "premarket", "noncrypto"}
 
 EARLY = {
-    "window_start_h": 7, "window_end_h": 23,
+    "window_start_h": 0, "window_end_h": 0,
     "min_turnover": 5_000_000, "max_spread": 0.003, "shortlist": 15,
     "oi_1h_pct": 3.5, "oi_2h_pct": 4.5, "vol_ratio_20m": 2.5, "vol_ratio_1h": 3.0,
     "near_level_pct": 1.5, "bb_squeeze_rank": 0.10, "funding_extreme": 0.0003,
@@ -46,7 +46,7 @@ EARLY = {
     "cooldown_h": 4, "setup_memory_h": 12, "max_alerts_per_day": 6, "max_alerts_per_cycle": 2,
     "fetch_account_ratio": True,
     "pump_enabled": True, "pump_min_turnover": 200_000, "pump_min_turn_1h": 8000,
-    "pump_start_h": 6, "pump_end_h": 23, "pump_kline_limit": 1000, "pump_max_fetch": 100,
+    "pump_start_h": 0, "pump_end_h": 0, "pump_kline_limit": 1000, "pump_max_fetch": 100,
     "pump_time_budget_s": 200, "pump_max_alerts_per_day": 8, "pump_early_until_h": 16,
     "pump_max_early_day": 6, "pump_reserve_short": 2, "pump_max_per_cycle": 2, "pump_cooldown_h": 4,
 }
@@ -59,7 +59,7 @@ SOL = {
     "max_token_age_min": 45.0,
     "min_buy_sell_ratio": 1.5,
     "max_alerts_per_hour": 6,
-    "start_h": 8, "end_h": 23,
+    "start_h": 0, "end_h": 0,
     "rc_max_per_run": 8,
 }
 
